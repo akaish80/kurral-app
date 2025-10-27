@@ -1,0 +1,18 @@
+{
+  "httpMethod": "GET",
+  "path": "/items",
+  "pathParameters": null,
+  "queryStringParameters": {
+    "table": "thirukurral_data"
+  },
+  "headers": {},
+  "body": null,
+  "isBase64Encoded": false,
+  "requestContext": {
+    "requestId": "test-request",
+    "stage": "test"
+  },
+  "stageVariables": null,
+  "multiValueHeaders": {},
+  "multiValueQueryStringParameters": null
+}

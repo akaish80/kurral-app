@@ -1,0 +1,256 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: >-
+  kurall-app - Thirukurral data management API
+Transform:
+- AWS::Serverless-2016-10-31
+
+# Parameters for different environments
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment stage (dev, staging, prod)
+
+# Resources declares the AWS resources that you want to include in the stack
+# https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html
+Resources:
+  # Each Lambda function is defined by properties:
+  # https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+
+  # This is a Lambda function config associated with the source code: get-all-items.js
+  getAllItemsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: handlers/get-all-items.getAllItemsHandler
+      Runtime: nodejs20.x
+      Architectures:
+      - x86_64
+      MemorySize: 128
+      Timeout: 100
+      Description: A HTTP get method to get all items from Thirukurral DynamoDB tables.
+      Policies:
+        # Give Create/Read/Update/Delete Permissions to the Thirukurral tables
+      - DynamoDBCrudPolicy:
+          TableName: !Ref ThirukurralDataTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref AdikaramMasterTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref PaalTable
+      Environment:
+        Variables:
+          # Make table names accessible as environment variables from function code during execution
+          THIRUKURRAL_DATA_TABLE: !Ref ThirukurralDataTable
+          ADIKARAM_MASTER_TABLE: !Ref AdikaramMasterTable
+          PAAL_TABLE: !Ref PaalTable
+      FunctionUrlConfig:
+        AuthType: NONE
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /items
+            Method: GET
+  # Each Lambda function is defined by properties:
+  # https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+
+  # This is a Lambda function config associated with the source code: get-by-id.js
+  getByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: handlers/get-by-id.getByIdHandler
+      Runtime: nodejs20.x
+      Architectures:
+      - x86_64
+      MemorySize: 128
+      Timeout: 100
+      Description: A HTTP get method to get one item by id from Thirukurral DynamoDB tables.
+      Policies:
+        # Give Create/Read/Update/Delete Permissions to the Thirukurral tables
+      - DynamoDBCrudPolicy:
+          TableName: !Ref ThirukurralDataTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref AdikaramMasterTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref PaalTable
+      Environment:
+        Variables:
+          # Make table names accessible as environment variables from function code during execution
+          THIRUKURRAL_DATA_TABLE: !Ref ThirukurralDataTable
+          ADIKARAM_MASTER_TABLE: !Ref AdikaramMasterTable
+          PAAL_TABLE: !Ref PaalTable
+      FunctionUrlConfig:
+        AuthType: NONE
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /items/{id}
+            Method: GET
+  # Each Lambda function is defined by properties:
+  # https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+
+  # This is a Lambda function config associated with the source code: putItem.js
+  putItemFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: handlers/putItem.putItemHandler
+      Runtime: nodejs20.x
+      Architectures:
+      - x86_64
+      MemorySize: 128
+      Timeout: 100
+      Description: A HTTP post method to add one item to Thirukurral DynamoDB tables.
+      Policies:
+        # Give Create/Read/Update/Delete Permissions to the Thirukurral tables
+      - DynamoDBCrudPolicy:
+          TableName: !Ref ThirukurralDataTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref AdikaramMasterTable
+      - DynamoDBCrudPolicy:
+          TableName: !Ref PaalTable
+      Environment:
+        Variables:
+          # Make table names accessible as environment variables from function code during execution
+          THIRUKURRAL_DATA_TABLE: !Ref ThirukurralDataTable
+          ADIKARAM_MASTER_TABLE: !Ref AdikaramMasterTable
+          PAAL_TABLE: !Ref PaalTable
+      FunctionUrlConfig:
+        AuthType: NONE
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /items
+            Method: POST
+  # DynamoDB table to store Thirukurral data
+  ThirukurralDataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "thirukurral_data_${Stage}"
+      AttributeDefinitions:
+        - AttributeName: kurral_id
+          AttributeType: N
+        - AttributeName: adikaram_number
+          AttributeType: N
+      KeySchema:
+        - AttributeName: kurral_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: AdikaramIndex
+          KeySchema:
+            - AttributeName: adikaram_number
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+          ProvisionedThroughput:
+            ReadCapacityUnits: 2
+            WriteCapacityUnits: 2
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      Tags:
+        - Key: Environment
+          Value: !Ref Stage
+        - Key: Application
+          Value: kurall-app
+
+  # DynamoDB table to store Adikaram master data
+  # DynamoDB table to store Paal data
+  PaalTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "paal_table_${Stage}"
+      AttributeDefinitions:
+        - AttributeName: Index
+          AttributeType: N
+      KeySchema:
+        - AttributeName: Index
+          KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 2
+      Tags:
+        - Key: Environment
+          Value: !Ref Stage
+        - Key: Application
+          Value: kurall-app
+  AdikaramMasterTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "adikaram_master_${Stage}"
+      AttributeDefinitions:
+        - AttributeName: adikaram_number
+          AttributeType: N
+      KeySchema:
+        - AttributeName: adikaram_number
+          KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 2
+      Tags:
+        - Key: Environment
+          Value: !Ref Stage
+        - Key: Application
+          Value: kurall-app
+
+  ApplicationResourceGroup:
+    Type: AWS::ResourceGroups::Group
+    Properties:
+      Name:
+        Fn::Sub: ApplicationInsights-SAM-${AWS::StackName}
+      ResourceQuery:
+        Type: CLOUDFORMATION_STACK_1_0
+  ApplicationInsightsMonitoring:
+    Type: AWS::ApplicationInsights::Application
+    Properties:
+      ResourceGroupName:
+        Ref: ApplicationResourceGroup
+      AutoConfigurationEnabled: 'true'
+Outputs:
+  WebEndpoint:
+    Description: API Gateway endpoint URL for Prod stage
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
+    Export:
+      Name: !Sub "${AWS::StackName}-api-endpoint"
+      
+  ThirukurralDataTableName:
+    Description: Name of the Thirukurral data DynamoDB table
+    Value: !Ref ThirukurralDataTable
+    Export:
+      Name: !Sub "${AWS::StackName}-thirukurral-table"
+      
+  AdikaramMasterTableName:
+    Description: Name of the Adikaram master DynamoDB table
+    Value: !Ref AdikaramMasterTable
+    Export:
+      Name: !Sub "${AWS::StackName}-adikaram-table"
+
+  PaalTableName:
+    Description: Name of the Paal DynamoDB table
+    Value: !Ref PaalTable
+    Export:
+      Name: !Sub "${AWS::StackName}-paal-table"
+      
+  Region:
+    Description: AWS Region
+    Value: !Ref AWS::Region
+    
+  StackName:
+    Description: CloudFormation Stack Name
+    Value: !Ref AWS::StackName
+# # More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Tracing: Active
+    # You can add LoggingConfig parameters such as the Logformat, Log Group, and SystemLogLevel or ApplicationLogLevel. Learn more here https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html#sam-function-loggingconfig.
+    LoggingConfig:
+      LogFormat: JSON
+  Api:
+    TracingEnabled: true

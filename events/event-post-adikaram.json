@@ -1,0 +1,18 @@
+{
+  "httpMethod": "POST",
+  "path": "/items",
+  "pathParameters": null,
+  "queryStringParameters": null,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\"table\":\"adikaram_master\",\"data\":{\"adikaram_number\":1,\"adikaram_name_tamil\":\"கடவுள் வாழ்த்து\",\"adikaram_name_english\":\"The Praise of God\",\"pal_number\":1,\"pal_name_tamil\":\"பாயிரம்\",\"pal_name_english\":\"Prologue\"}}",
+  "isBase64Encoded": false,
+  "requestContext": {
+    "requestId": "test-request",
+    "stage": "test"
+  },
+  "stageVariables": null,
+  "multiValueHeaders": {},
+  "multiValueQueryStringParameters": null
+}

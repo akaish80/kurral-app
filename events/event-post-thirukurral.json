@@ -1,0 +1,18 @@
+{
+  "httpMethod": "POST",
+  "path": "/items",
+  "pathParameters": null,
+  "queryStringParameters": null,
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": "{\"table\":\"thirukurral_data\",\"data\":{\"kurral_id\":1,\"adikaram_number\":1,\"kurral_tamil\":\"அகர முதல எழுத்தெல்லாம் ஆதி\",\"kurral_english\":\"A, as its first of letters, every speech maintains\",\"explanation_tamil\":\"எழுத்துக்கள் எல்லாவற்றிற்கும் அகரம் முதன்மையானது\",\"explanation_english\":\"The letter A is the first and foremost of all letters\"}}",
+  "isBase64Encoded": false,
+  "requestContext": {
+    "requestId": "test-request",
+    "stage": "test"
+  },
+  "stageVariables": null,
+  "multiValueHeaders": {},
+  "multiValueQueryStringParameters": null
+}
